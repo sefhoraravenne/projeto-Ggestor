@@ -1,0 +1,196 @@
+*BACKEND - MEU PROMPT
+
+Atue como um desenvolvedor de software backend:
+
+Analise todo esse projeto de frontend feito com angular, me traga as regras de negócio necessárias para que eu consiga utilizar para elaborar um prompt robusto para a criação de meu backend, onde eu preciso criar um backend completamente do zero com uma API que será consumida por esse projeto e conectada ao nosso banco de dados que está em PostgreSQL/Databases/gerenciar-gestor. Estou utilizando o postgresql e acessando pelo pgAdmin4.
+Informar que, atualmente, utilizo um mock backend
+Nosso backend deve utilizar o framework NestJS.
+Meu front irá consumir uma api onde preciso ter autenticação através de um token.
+Utilizar Prisma ORM como banco de dados.
+Autenticação com JWT
+Usa bcrypt
+Utilizar método/conceito de RBAC
+Criar tabelas pelo terminal
+Seed prisma para ter um primeiro user de diretor
+Criar um Swagger para manipular os dados.
+
+Vou utilizar:
+1 - Node v22
+2 - NestJS (última versão)
+3 - Prisma ORM {1. Instalar o Prisma CLI (Dependência de Desenvolvimento)
+Bash
+npm install prisma@5.19.1 --save-dev
+
+2. Instalar o Prisma Client (Dependência de Produção)
+Bash
+npm install @prisma/client@5.19.1
+SEMPRE CRIAR COM ESSES COMANDOS}
+4 - Banco PostgreSQL
+5 - Conexão via .env (criar arquivo): DATABASE_URL="postgresql://postgres:1104@localhost:5432/gerenciar-gestor?schema=public"
+
+Todas as regras existentes no front devem ser replicadas fielmente no backend pois são críticas! Veja abaixo:
+- Autenticação: Login por e-mail e senha (a senha deve ter hash com bcrypt). Comparar senha. Retornar o usuário completo.
+- Permissões: Apenas diretor e gerente podem ter login
+- O campo motivo ao solicitar troca de scrum master é obrigatório, mas quando diretor cria projeto o campo não é obrigatório
+- O scrum master pode estar em mais de um projeto
+- A data da solicitação de troca de srum master não pode ser de um dia anterior ao dia atual e não ser alterada dentro de duas semanas - ou seja se eu abrir um projeto hoje eu só posso trocar de gestor daqui a duas semanas
+- Caso diretor reprove também precisa de motivo para reprovação
+- Se o status for reprovado for tem que ter um ícone de interrogação no perfil de gerente e quando passar o mouse em cima deve aparecer o motivo que o diretor recusou
+- O sistema deve permitir navegação entre as páginas
+
+OBJETIVO FINAL:
+- Gerar todo o backend pronto, com: Estrutura NestJS completa, Módulos funcionando, Prisma configurado, Todas as regras de negócio implementadas, Validações 100% iguais ao frontend, Seed, CRUD completo
+
+Revise tudo automaticamente, veja se é necessário adicionar ou remover alguma coisa, de acordo com o meu projeto em angular.
+Finalize criando um arquivo txt com o prompt criado por você!
+
+==========================================================================================================================================================
+
+*BACKEND - AI PROMPT
+PROMPT ROBUSTO PARA GERAR BACKEND COMPLETO (NESTJS + PRISMA + POSTGRESQL)
+
+OBJETIVO:
+Criar um backend COMPLETO utilizando:
+- Node v22
+- NestJS (última versão)
+- Prisma ORM (CLI: prisma@5.19.1 e client: @prisma/client@5.19.1)
+- PostgreSQL (DB: gerenciar-gestor)
+- Autenticação JWT
+- Hash de senha com bcrypt
+- Swagger
+- Seed inicial criando usuário DIRETOR
+- Arquivo .env obrigatório com: DATABASE_URL="postgresql://postgres:1104@localhost:5432/gerenciar-gestor?schema=public"
+- Toda a API deve ser compatível com o frontend Angular descrito no prompt original.
+
+---------------------------------------------------------------------
+
+REQUISITOS FUNCIONAIS (FIÉIS AO FRONTEND):
+
+USUÁRIOS E AUTENTICAÇÃO:
+- Login por e-mail + senha.
+- Apenas perfis: "diretor" e "gerente" possuem credenciais.
+- Senha deve ser salva com bcrypt.
+- No login, comparar hash e gerar token JWT.
+- Retornar o usuário completo após login.
+- Swagger para todos endpoints.
+
+MODELOS (PRISMA):
+Tables necessárias:
+- User
+- Project
+- ChangeRequest (solicitação de troca)
+- Enums: Role(diretor, gerente, scrum), Status(pendente, aprovado, reprovado)
+
+REGRAS DE NEGÓCIO CRÍTICAS:
+- Motivo obrigatório ao GERENTE solicitar troca de Scrum Master.
+- Motivo NÃO obrigatório quando DIRETOR cria projeto.
+- Scrum Master pode estar em vários projetos.
+- Data da solicitação de troca:
+  * Não pode ser anterior ao dia atual.
+  * Troca só pode ocorrer após 14 dias da data de criação do projeto.
+- Diretor ao reprovar: motivo obrigatório.
+- Status reprovado deve ser retornado com campo "reasonRejection".
+- Toda solicitação criada deve iniciar como "pendente".
+- Aprovação deve alterar o Scrum Master no projeto automaticamente.
+- Interface deve exibir tooltip no frontend (então backend precisa retornar o motivo da reprovação).
+
+CRUDs:
+Usuários:
+- Criar, editar, remover, listar.
+- Se cargo === “Gerente de Delivery”, deve exigir senha.
+- Validar roles.
+Projetos:
+- CRUD completo.
+- Campos: título, detalhes, gerente, scrum, motivo opcional, data de criação, etc.
+Solicitações:
+- Criar solicitação
+- Aprovar
+- Reprovar com motivo
+- Listar por status/painel do diretor
+- Listar somente os projetos do gerente autenticado
+
+INFRA/SEGURANÇA:
+- JWT com guards.
+- Middleware global para logs.
+- bcrypt para hash/salt.
+- CORS habilitado.
+- Helmet.
+- Retornar erros padronizados.
+- SweetAlert será usado no front — backend retorna mensagens claras.
+
+BANCO:
+- Prisma com migrations.
+- Seeds obrigatórios para criar:
+  * usuário diretor padrão: email: diretor@admin.com, senha: 123456
+
+---------------------------------------------------------------------
+
+REGRAS DE API:
+Endpoints necessários:
+
+AUTH:
+POST /auth/login
+
+USERS:
+POST /users
+GET /users
+GET /users/:id
+PATCH /users/:id
+DELETE /users/:id
+
+PROJECTS:
+POST /projects
+GET /projects
+GET /projects/:id
+PATCH /projects/:id
+DELETE /projects/:id
+
+CHANGE-REQUESTS:
+POST /change
+GET /change/status/:status
+PATCH /change/:id/approve
+PATCH /change/:id/reject
+
+---------------------------------------------------------------------
+
+OUTPUT ESPERADO:
+Gerar um backend completo NestJS com:
+- Estrutura limpa (modulos: auth, users, projects, change-requests, prisma)
+- Controllers, services, DTOs, pipes e guards
+- Prisma schema final
+- Seeds
+- Arquivo .env
+- Swagger configurado
+- Autenticação JWT funcional
+- Todas validações e regras exatamente como descritas
+- Console.log em erros e sucessos conforme solicitado
+- Código pronto para ser consumido pelo front Angular
+
+---------------------------------------------------------------------
+
+
+*BACKEND - MEU PROMPT
+Agora analise todo o arquivo backend-prompt-gerenciar-gestor.txt e por favor criar todos os arquivos e me mostrar passo a passo, e com os comandos necessários, de como implementar esse backend
+Também quero que ajuste todos os arquivos do angular que são necessários para consumir essa API
+Todos os arquivos DO BACKEND devem ser criados na pasta 'back-Ggestor'
+
+*BACKEND - MEU PROMPT
+backend:
+Ao criar novo usuário quando seleciono o cargo scrum master ele dá erro na tela, "Erro!
+Email é obrigatório,Email inválido" e no console "usuario-form.component.ts:102  POST http://localhost:3000/users 400 (Bad Request)
+(anonymous) @ _module-chunk.mjs:1206
+Observable2._trySubscribe @ Observable.js:38
+(anonymous) @ _dom_renderer-chunk.mjs:571Understand this error
+usuario-form.component.ts:108 Erro ao salvar usuário: HttpErrorResponse {headers: _HttpHeaders, status: 400, statusText: 'Bad Request', url: 'http://localhost:3000/users', ok: false, …}".
+A regra é: Quando cargo === SCRUM MASTER, não é obrigatório email e nem senha.
+
+*BACKEND - MEU PROMPT
+*Toda funcionalidade da aplicação está funcionando bem. Então, NÃO ALTERE NENHUMA FUNCIONALIDADE.
+No entanto quero fazer algumas alterações:
+- Quero que tudo que tenha data envolvido, e que seja gravada no banco de dados, seja timestamp with time zone pt-BR
+
+*BACKEND - MEU PROMPT
+*Toda funcionalidade da aplicação está funcionando bem. Então, NÃO ALTERE NENHUMA FUNCIONALIDADE.
+No entanto quero fazer algumas alterações:
+- Na página diretor/dashboard precisa alterar o nome da aba 'Logs' para 'Histórico de Transferências'
+- Quero que na página gerente/dashboard seja criado no menu lateral abaixo de 'Dashboard' o 'Histórico de Transferências' (Logs), aparecer somente o histórico correspondente ao usuário relacionado. 

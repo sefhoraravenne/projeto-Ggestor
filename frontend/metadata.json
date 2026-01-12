@@ -1,0 +1,5 @@
+{
+  "name": "Gerenciar Gestor",
+  "description": "A project management system for Directors and Delivery Managers to handle projects, users, and Scrum Master change requests.",
+  "requestFramePermissions": []
+}

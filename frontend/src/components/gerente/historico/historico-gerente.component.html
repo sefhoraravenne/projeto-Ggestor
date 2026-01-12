@@ -1,0 +1,73 @@
+<div class="bg-[#151819]/80 rounded-2xl shadow-lg p-4 sm:p-6">
+    <div class="mb-4">
+        <input 
+            type="text" 
+            [(ngModel)]="historicoFilter"
+            placeholder="Filtrar por projeto, SM, motivo ou status..." 
+            class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#ED145B] focus:border-transparent"
+        />
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left text-gray-400">
+            <thead class="text-xs uppercase bg-gray-700 text-gray-400">
+                <tr>
+                    <th scope="col" class="px-4 py-3">ID</th>
+                    <th scope="col" class="px-4 py-3">Projeto</th>
+                    <th scope="col" class="px-4 py-3">SM Anterior</th>
+                    <th scope="col" class="px-4 py-3">Novo SM</th>
+                    <th scope="col" class="px-4 py-3">Data Solicitação</th>
+                    <th scope="col" class="px-4 py-3">Data Mudança</th>
+                    <th scope="col" class="px-4 py-3">Status</th>
+                    <th scope="col" class="px-4 py-3">Motivo</th>
+                    <th scope="col" class="px-4 py-3">Aprovado Por</th>
+                    <th scope="col" class="px-4 py-3">Motivo Reprovação</th>
+                    <th scope="col" class="px-4 py-3">Criado Em</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (isLoading()) {
+                    <tr>
+                        <td colspan="11" class="text-center p-8">
+                            <app-spinner></app-spinner>
+                        </td>
+                    </tr>
+                } @else {
+                    @for(req of filteredHistorico(); track req.id) {
+                        @let details = getRequestDetails(req);
+                        @let aprovadoPor = getAprovadoPor(req.aprovadoPorDiretorId);
+                        <tr class="border-b bg-gray-800 border-gray-700 hover:bg-gray-600">
+                            <td class="px-4 py-3 font-mono text-xs">{{ req.id.substring(0, 8) }}...</td>
+                            <td class="px-4 py-3">{{ details.projectName }}</td>
+                            <td class="px-4 py-3">{{ details.currentScrumMaster }}</td>
+                            <td class="px-4 py-3">{{ details.newScrumMaster }}</td>
+                            <td class="px-4 py-3">{{ formatDate(req.criadoEm) }}</td>
+                            <td class="px-4 py-3">{{ formatDate(req.dataSolicitada) }}</td>
+                            <td class="px-4 py-3">
+                                @if(req.status === 'PENDENTE') {
+                                    <span class="px-2 py-1 text-xs font-medium rounded-full bg-yellow-900 text-yellow-300">Pendente</span>
+                                } @else if(req.status === 'APROVADO') {
+                                    <span class="px-2 py-1 text-xs font-medium rounded-full bg-green-900 text-green-300">Aprovado</span>
+                                } @else {
+                                    <span class="px-2 py-1 text-xs font-medium rounded-full bg-red-900 text-red-300">Reprovado</span>
+                                }
+                            </td>
+                            <td class="px-4 py-3 max-w-xs truncate" [title]="req.motivo">{{ req.motivo }}</td>
+                            <td class="px-4 py-3">{{ aprovadoPor?.nome || 'N/A' }}</td>
+                            <td class="px-4 py-3 max-w-xs truncate" [title]="req.motivoReprovacao || ''">{{ req.motivoReprovacao || 'N/A' }}</td>
+                            <td class="px-4 py-3">{{ formatDate(req.criadoEm) }}</td>
+                        </tr>
+                    } @empty {
+                        <tr>
+                            <td colspan="11" class="text-center p-8 text-gray-400 italic">
+                                Nenhuma solicitação encontrada.
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+

@@ -1,0 +1,100 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  DIRETOR
+  GERENTE_DELIVERY
+  SCRUM_MASTER
+}
+
+enum Status {
+  PENDENTE
+  APROVADO
+  REPROVADO
+}
+
+model Avatar {
+  id        String   @id @default(uuid())
+  url       String
+  tipo      String?  // 'url' ou 'base64'
+  criadoEm  DateTime @default(now())
+  
+  usuarios  User[]
+
+  @@map("avatars")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  nome      String
+  email     String?  @unique
+  senha     String?
+  cargo     Role
+  avatarId  String?
+  avatar    Avatar?  @relation(fields: [avatarId], references: [id], onDelete: SetNull)
+  criadoEm  DateTime @default(now())
+
+  projetosGerenciados Project[]              @relation("GerenteDelivery")
+  projetosScrum       Project[]               @relation("ScrumMaster")
+  solicitacoesCriadas ChangeRequest[]        @relation("SolicitadoPor")
+  solicitacoesAprovadas ChangeRequest[]      @relation("AprovadoPor")
+  solicitacoesNovoScrum ChangeRequest[]      @relation("NovoScrumMaster")
+  solicitacoesScrumMasterAnterior ChangeRequest[] @relation("ScrumMasterAnterior")
+  
+  @@map("users")
+}
+
+model Project {
+  id                String   @id @default(uuid())
+  titulo            String
+  detalhes          String
+  motivoTroca       String?
+  dataCriacao       DateTime @default(now())
+  
+  gerenteDeliveryId String
+  gerenteDelivery   User     @relation("GerenteDelivery", fields: [gerenteDeliveryId], references: [id])
+  
+  scrumMasterId     String?
+  scrumMaster       User?    @relation("ScrumMaster", fields: [scrumMasterId], references: [id])
+  
+  solicitacoes      ChangeRequest[]
+
+  @@map("projects")
+}
+
+model ChangeRequest {
+  id                    String   @id @default(uuid())
+  projetoId             String
+  projeto               Project  @relation(fields: [projetoId], references: [id], onDelete: Cascade)
+  
+  solicitadoPorGerenteId String
+  solicitadoPorGerente   User    @relation("SolicitadoPor", fields: [solicitadoPorGerenteId], references: [id])
+  
+  scrumMasterAnteriorId String?
+  scrumMasterAnterior   User?   @relation("ScrumMasterAnterior", fields: [scrumMasterAnteriorId], references: [id])
+  
+  novoScrumMasterId     String
+  novoScrumMaster       User     @relation("NovoScrumMaster", fields: [novoScrumMasterId], references: [id])
+  
+  dataSolicitada        DateTime
+  motivo                String
+  status                Status   @default(PENDENTE)
+  motivoReprovacao      String?
+  
+  aprovadoPorDiretorId  String?
+  aprovadoPorDiretor    User?    @relation("AprovadoPor", fields: [aprovadoPorDiretorId], references: [id])
+  
+  criadoEm              DateTime @default(now())
+
+  @@map("change_requests")
+}
+

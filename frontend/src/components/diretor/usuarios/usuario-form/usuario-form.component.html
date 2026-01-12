@@ -1,0 +1,57 @@
+
+<div class="bg-[#151819]/80 rounded-2xl shadow-lg p-6 sm:p-8">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold text-white">{{ isEditMode() ? 'Editar Usuário' : 'Novo Usuário' }}</h1>
+        <a routerLink="/diretor/usuarios" class="text-sm text-[#ED145B] hover:underline">Voltar para a lista</a>
+    </div>
+
+    @if(isLoading()) {
+        <app-spinner></app-spinner>
+    } @else {
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-6">
+            <div>
+                <label for="nome" class="block mb-2 text-sm font-medium text-gray-300">Nome Completo</label>
+                <input type="text" id="nome" formControlName="nome" class="border text-sm rounded-lg block w-full p-2.5 bg-gray-700 border-gray-600 placeholder-gray-400 text-white focus:ring-pink-500 focus:border-pink-500">
+            </div>
+
+            <div>
+                <label for="cargo" class="block mb-2 text-sm font-medium text-gray-300">Cargo</label>
+                <select id="cargo" formControlName="cargo" class="border text-sm rounded-lg block w-full p-2.5 bg-gray-700 border-gray-600 placeholder-gray-400 text-white focus:ring-pink-500 focus:border-pink-500">
+                    @for(role of roles; track role) {
+                        <option [value]="role">{{ role.replace('_', ' ') }}</option>
+                    }
+                </select>
+            </div>
+            
+            @if(form.get('cargo')?.value !== 'SCRUM_MASTER') {
+                <div>
+                    <label for="email" class="block mb-2 text-sm font-medium text-gray-300">Email</label>
+                    <input type="email" id="email" formControlName="email" class="border text-sm rounded-lg block w-full p-2.5 bg-gray-700 border-gray-600 placeholder-gray-400 text-white focus:ring-pink-500 focus:border-pink-500">
+                </div>
+                <div>
+                    <label for="senha" class="block mb-2 text-sm font-medium text-gray-300">Senha {{ isEditMode() ? '(Deixe em branco para não alterar)' : '' }}</label>
+                    <input type="password" id="senha" formControlName="senha" 
+                        [class.border-red-500]="form.controls.senha.invalid && (form.controls.senha.dirty || form.controls.senha.touched)"
+                        class="border text-sm rounded-lg block w-full p-2.5 bg-gray-700 border-gray-600 placeholder-gray-400 text-white focus:ring-pink-500 focus:border-pink-500">
+                    @if(form.controls.senha.invalid && (form.controls.senha.dirty || form.controls.senha.touched)) {
+                        <p class="text-red-400 text-xs mt-1">
+                            @if(form.controls.senha.errors?.['required']) {
+                                Senha é obrigatória.
+                            } @else if(form.controls.senha.errors?.['minlength']) {
+                                A senha deve ter pelo menos 6 caracteres.
+                            }
+                        </p>
+                    }
+                </div>
+            }
+
+            <div class="flex justify-end pt-4">
+                 <button type="submit" 
+                    [disabled]="isFormDisabled()" 
+                    class="w-full sm:w-auto text-white bg-[#ED145B] hover:bg-[#c23691] focus:ring-4 focus:outline-none focus:ring-pink-800 font-medium rounded-lg text-sm px-5 py-2.5 text-center disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+                    Salvar
+                </button>
+            </div>
+        </form>
+    }
+</div>

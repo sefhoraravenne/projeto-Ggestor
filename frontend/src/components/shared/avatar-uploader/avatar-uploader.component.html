@@ -1,0 +1,8 @@
+
+<div class="flex flex-col items-center space-y-4">
+  <img class="w-32 h-32 rounded-full object-cover shadow-lg border-4 border-gray-600" [src]="avatarUrl()" alt="Avatar">
+  <label class="cursor-pointer">
+    <span class="text-sm text-[#ED145B] hover:text-[#ED145B] font-semibold transition-colors">Alterar Avatar</span>
+    <input type="file" class="hidden" (change)="onFileSelected($event)" accept="image/png, image/jpeg">
+  </label>
+</div>

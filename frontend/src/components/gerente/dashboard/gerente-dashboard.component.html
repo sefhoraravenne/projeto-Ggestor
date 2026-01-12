@@ -1,0 +1,28 @@
+@if (isLoading()) {
+    <app-spinner></app-spinner>
+} @else {
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        @for(project of managerProjects(); track project.id) {
+            @let lastRequest = getLastRequestForProject(project.id);
+            @let smName = getScrumMasterName(project);
+            <app-projeto-card-gerente
+                [project]="project"
+                [lastRequest]="lastRequest"
+                [scrumMasterName]="smName"
+                (changeRequest)="openChangeModal(project)">
+            </app-projeto-card-gerente>
+        } @empty {
+            <p class="text-gray-400 italic col-span-full text-center p-8">Você não está associado a nenhum projeto.</p>
+        }
+    </div>
+}
+
+@if (isModalOpen() && selectedProject(); as project) {
+    <app-solicitar-troca-modal
+        [project]="project"
+        [scrumMasters]="scrumMasters()"
+        [previousRequests]="getProjectRequests(project.id)"
+        (close)="closeModal()"
+        (requestSubmitted)="handleRequestSubmitted()">
+    </app-solicitar-troca-modal>
+}

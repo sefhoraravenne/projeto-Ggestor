@@ -1,0 +1,52 @@
+
+<div class="bg-[#151819]/80 rounded-2xl shadow-lg p-6 sm:p-8">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold text-white">{{ isEditMode() ? 'Editar Projeto' : 'Novo Projeto' }}</h1>
+        <a routerLink="/diretor/projetos" class="text-sm text-[#ED145B] hover:underline">Voltar para a lista</a>
+    </div>
+
+    @if(isLoading()) {
+        <app-spinner></app-spinner>
+    } @else {
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-6">
+            <div>
+                <label for="titulo" class="block mb-2 text-sm font-medium text-gray-300">Título do Projeto</label>
+                <input type="text" id="titulo" formControlName="titulo" class="border text-sm rounded-lg block w-full p-2.5 bg-gray-700 border-gray-600 placeholder-gray-400 text-white focus:ring-pink-500 focus:border-pink-500">
+            </div>
+
+            <div>
+                <label for="detalhes" class="block mb-2 text-sm font-medium text-gray-300">Detalhes</label>
+                <textarea id="detalhes" rows="4" formControlName="detalhes" class="border text-sm rounded-lg block w-full p-2.5 bg-gray-700 border-gray-600 placeholder-gray-400 text-white focus:ring-pink-500 focus:border-pink-500"></textarea>
+            </div>
+            
+            <div>
+                <label for="gerenteDeliveryId" class="block mb-2 text-sm font-medium text-gray-300">Gerente de Delivery</label>
+                <select id="gerenteDeliveryId" formControlName="gerenteDeliveryId" class="border text-sm rounded-lg block w-full p-2.5 bg-gray-700 border-gray-600 placeholder-gray-400 text-white focus:ring-pink-500 focus:border-pink-500">
+                    <option value="">Selecione um gerente</option>
+                    @for(gerente of gerentes(); track gerente.id) {
+                        <option [value]="gerente.id">{{ gerente.nome }}</option>
+                    }
+                </select>
+                @if(form.controls.gerenteDeliveryId.invalid && (form.controls.gerenteDeliveryId.dirty || form.controls.gerenteDeliveryId.touched)) {
+                    <p class="text-red-400 text-xs mt-1">Selecione um gerente.</p>
+                }
+            </div>
+            
+            <div>
+                <label for="scrumMasterId" class="block mb-2 text-sm font-medium text-gray-300">Scrum Master</label>
+                <select id="scrumMasterId" formControlName="scrumMasterId" class="border text-sm rounded-lg block w-full p-2.5 bg-gray-700 border-gray-600 placeholder-gray-400 text-white focus:ring-pink-500 focus:border-pink-500">
+                    <option value="">Nenhum</option>
+                     @for(sm of scrumMasters(); track sm.id) {
+                        <option [value]="sm.id">{{ sm.nome }}</option>
+                    }
+                </select>
+            </div>
+
+            <div class="flex justify-end pt-4">
+                 <button type="submit" [disabled]="form.invalid" class="w-full sm:w-auto text-white bg-[#ED145B] hover:bg-[#c23691] focus:ring-4 focus:outline-none focus:ring-pink-800 font-medium rounded-lg text-sm px-5 py-2.5 text-center disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+                    Salvar
+                </button>
+            </div>
+        </form>
+    }
+</div>

@@ -1,0 +1,47 @@
+
+<div class="fixed inset-0 bg-black/70 backdrop-blur-sm flex justify-center items-center z-50 p-4" (click)="closeModal()">
+    <div class="bg-[#151819] rounded-2xl shadow-lg p-8 w-full max-w-lg" (click)="$event.stopPropagation()">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-2xl font-bold text-white">Solicitar Troca de Scrum Master</h3>
+            <button (click)="closeModal()" class="text-gray-400 hover:text-white transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+        <p class="text-gray-400 mb-6">Para o projeto: <strong class="text-white">{{ project().titulo }}</strong></p>
+
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-4">
+            <div>
+                <label for="novoScrumMasterId" class="block mb-2 text-sm font-medium text-gray-300">Novo Scrum Master</label>
+                <select id="novoScrumMasterId" formControlName="novoScrumMasterId" class="border text-sm rounded-lg block w-full p-2.5 bg-gray-700 border-gray-600 text-white focus:ring-pink-500 focus:border-pink-500">
+                    <option value="" disabled>Selecione um profissional</option>
+                    @for(sm of scrumMasters(); track sm.id) {
+                        @if(sm.id !== project().scrumMasterId) {
+                            <option [value]="sm.id">{{ sm.nome }}</option>
+                        }
+                    }
+                </select>
+            </div>
+             <div>
+                <label for="dataSolicitada" class="block mb-2 text-sm font-medium text-gray-300">Data da Mudança</label>
+                <input type="date" id="dataSolicitada" formControlName="dataSolicitada" class="border text-sm rounded-lg block w-full p-2.5 bg-gray-700 border-gray-600 text-white focus:ring-pink-500 focus:border-pink-500">
+                @if(dataSolicitada?.errors?.['pastDate']) {
+                     <p class="text-red-400 text-xs mt-1">{{ dataSolicitada.errors['pastDate'].message }}</p>
+                }
+                @if(dataSolicitada?.errors?.['minDaysAfterLastChange']) {
+                     <p class="text-red-400 text-xs mt-1">{{ dataSolicitada.errors['minDaysAfterLastChange'].message }}</p>
+                     <p class="text-gray-400 text-xs mt-1">Última troca: {{ dataSolicitada.errors['minDaysAfterLastChange'].lastChangeDate }} | Data mínima: {{ dataSolicitada.errors['minDaysAfterLastChange'].minDate }}</p>
+                }
+            </div>
+            <div>
+                <label for="motivo" class="block mb-2 text-sm font-medium text-gray-300">Motivo</label>
+                <textarea id="motivo" rows="4" formControlName="motivo" class="border text-sm rounded-lg block w-full p-2.5 bg-gray-700 border-gray-600 placeholder-gray-400 text-white focus:ring-pink-500 focus:border-pink-500"></textarea>
+            </div>
+            <div class="flex justify-end pt-4 space-x-3">
+                 <button type="button" (click)="closeModal()" class="text-white bg-gray-600 hover:bg-gray-700 font-medium rounded-lg text-sm px-5 py-2.5 text-center transition-colors">Cancelar</button>
+                 <button type="submit" [disabled]="form.invalid || isSubmitting()" class="text-white bg-[#ED145B] hover:bg-[#c23691] font-medium rounded-lg text-sm px-5 py-2.5 text-center disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+                     {{ isSubmitting() ? 'Enviando...' : 'Solicitar' }}
+                 </button>
+            </div>
+        </form>
+    </div>
+</div>
